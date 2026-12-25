@@ -1,122 +1,133 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useMemo, useState } from 'react';
+import AddEntryModal from './components/AddEntryModal';
+import CropCard from './components/CropCard';
+import FinancialChart from './components/FinancialChart';
+import Header from './components/Header';
+import MandiSnapshot from './components/MandiSnapshot';
+import Sidebar from './components/Sidebar';
+import StatCard from './components/StatCard';
+import TransactionsTable from './components/TransactionsTable';
+import WelcomeSection from './components/WelcomeSection';
+import {
+  ACTIVE_CROPS,
+  FINANCIAL_STATS,
+  INITIAL_TRANSACTIONS,
+} from './data/dashboardData';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('dashboard');
+  const [language, setLanguage] = useState('en');
+  const [season, setSeason] = useState('rabi-2025-26');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [entryModalOpen, setEntryModalOpen] = useState(false);
+  const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
+
+  const filteredTransactions = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return transactions;
+    return transactions.filter(
+      (tx) =>
+        tx.description.toLowerCase().includes(query) ||
+        tx.crop.toLowerCase().includes(query) ||
+        tx.category.toLowerCase().includes(query)
+    );
+  }, [transactions, searchQuery]);
+
+  const handleAddEntry = (newEntry) => {
+    setTransactions((prev) => [newEntry, ...prev]);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen flex bg-light-surface text-light-on-surface font-body antialiased">
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        activeNav={activeNav}
+        onSelectNav={setActiveNav}
+      />
 
-      <div className="ticks"></div>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Header
+          onOpenSidebar={() => setSidebarOpen(true)}
+          language={language}
+          onLanguageChange={setLanguage}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <main className="flex-1 w-full max-w-[1440px] mx-auto p-gutter-base sm:p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <WelcomeSection
+            season={season}
+            onSeasonChange={setSeason}
+            onOpenEntryModal={() => setEntryModalOpen(true)}
+          />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {/* Financial Overview Cards */}
+          <section
+            aria-label="Financial Overview"
+            className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-base lg:gap-gutter-lg items-stretch"
+          >
+            {FINANCIAL_STATS.map((stat) => (
+              <StatCard key={stat.id} {...stat} />
+            ))}
+          </section>
+
+          {/* Financial Performance Chart & Mandi Price Snapshot */}
+          <section
+            aria-label="Financial Analytics and Mandi Snapshot"
+            className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch"
+          >
+            <FinancialChart />
+            <MandiSnapshot />
+          </section>
+
+          {/* My Active Crops */}
+          <section aria-labelledby="active-crops-heading" className="flex flex-col gap-gutter-base">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3
+                  id="active-crops-heading"
+                  className="font-headline text-headline-md text-light-on-surface"
+                >
+                  My Active Crops
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Crop-wise expenses and current seasonal performance
+                </p>
+              </div>
+              <a
+                href="#my-crops"
+                className="inline-flex items-center gap-gutter-xs text-light-primary hover:text-light-on-secondary-container font-label text-label-lg"
+              >
+                <span>All Crops</span>
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontSize: '18px' }}
+                  aria-hidden="true"
+                >
+                  arrow_forward
+                </span>
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-base lg:gap-gutter-lg items-stretch">
+              {ACTIVE_CROPS.map((crop) => (
+                <CropCard key={crop.id} crop={crop} />
+              ))}
+            </div>
+          </section>
+
+          {/* Recent Transactions */}
+          <TransactionsTable transactions={filteredTransactions} />
+        </main>
+      </div>
+
+      <AddEntryModal
+        isOpen={entryModalOpen}
+        onClose={() => setEntryModalOpen(false)}
+        onAddEntry={handleAddEntry}
+      />
+    </div>
+  );
 }
-
-export default App
