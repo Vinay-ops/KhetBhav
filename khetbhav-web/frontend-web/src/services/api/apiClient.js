@@ -12,11 +12,12 @@
 import { API_BASE_URL, API_TIMEOUT_MS, AUTH_TOKEN_STORAGE_KEY } from '../../config/env';
 import { storageAdapter } from '../storage/storageAdapter';
 import { ApiError } from './ApiError';
+import { refreshAuthToken } from '../auth/authService';
 
 // --- Auth token injection interface -----------------------------------------
 let tokenProvider = () => storageAdapter.get(AUTH_TOKEN_STORAGE_KEY, null);
 
-/** Replace how the client obtains the auth token (e.g. Firebase/Supabase). */
+/** Replace how the client obtains the backend-issued auth token. */
 export function setAuthTokenProvider(provider) {
   tokenProvider = typeof provider === 'function' ? provider : () => null;
 }
@@ -35,8 +36,8 @@ export function clearAuthToken() {
 
 // --- Core request ------------------------------------------------------------
 // Perform a single HTTP attempt. The token provider may be synchronous or
-// asynchronous (Firebase returns a promise); `forceRefreshToken` asks it for a
-// freshly minted token.
+// asynchronous; `forceRefreshToken` asks the auth service to exchange the stored
+// refresh token for a fresh access token first.
 async function sendRequest(path, options = {}, forceRefreshToken = false) {
   const {
     method = 'GET',
@@ -50,6 +51,9 @@ async function sendRequest(path, options = {}, forceRefreshToken = false) {
   const timer = setTimeout(() => controller.abort(), timeout);
 
   try {
+    if (forceRefreshToken) {
+      await refreshAuthToken();
+    }
     const token = await tokenProvider?.(forceRefreshToken);
 
     const response = await fetch(`${API_BASE_URL}${path}`, {

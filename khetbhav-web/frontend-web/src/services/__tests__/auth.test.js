@@ -1,6 +1,5 @@
 // Auth service behaviour under the mock provider (unit-test environment).
-// These confirm the Firebase path is skipped so tests never touch the network
-// or need real credentials.
+// These confirm auth is skipped so tests never touch the network.
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -15,7 +14,7 @@ import {
 } from '../auth/authService';
 
 describe('authService (mock provider path)', () => {
-  it('is not configured and never initialises Firebase', () => {
+  it('is not configured when the mock provider is active', () => {
     expect(AUTH_CONFIGURED).toBe(false);
   });
 
@@ -44,13 +43,13 @@ describe('authService (mock provider path)', () => {
     });
   });
 
-  it('maps Firebase error codes to friendly i18n keys', () => {
-    expect(resolveAuthErrorKey({ code: 'auth/wrong-password' })).toBe('auth.errors.invalidCredentials');
-    expect(resolveAuthErrorKey({ code: 'auth/invalid-credential' })).toBe('auth.errors.invalidCredentials');
-    expect(resolveAuthErrorKey({ code: 'auth/user-not-found' })).toBe('auth.errors.userNotFound');
-    expect(resolveAuthErrorKey({ code: 'auth/email-already-in-use' })).toBe('auth.errors.emailInUse');
-    expect(resolveAuthErrorKey({ code: 'auth/weak-password' })).toBe('auth.errors.weakPassword');
-    expect(resolveAuthErrorKey({ code: 'auth/too-many-requests' })).toBe('auth.errors.tooManyRequests');
-    expect(resolveAuthErrorKey({ code: 'auth/unknown' })).toBe('auth.errors.generic');
+  it('maps backend auth error codes to friendly i18n keys', () => {
+    expect(resolveAuthErrorKey({ code: 'INVALID_CREDENTIALS' })).toBe('auth.errors.invalidCredentials');
+    expect(resolveAuthErrorKey({ code: 'USER_DISABLED' })).toBe('auth.errors.userDisabled');
+    expect(resolveAuthErrorKey({ code: 'EMAIL_IN_USE' })).toBe('auth.errors.emailInUse');
+    expect(resolveAuthErrorKey({ code: 'WEAK_PASSWORD' })).toBe('auth.errors.weakPassword');
+    expect(resolveAuthErrorKey({ code: 'TOO_MANY_REQUESTS' })).toBe('auth.errors.tooManyRequests');
+    expect(resolveAuthErrorKey({ code: 'OPERATION_NOT_ALLOWED' })).toBe('auth.errors.operationNotAllowed');
+    expect(resolveAuthErrorKey({ code: 'UNKNOWN' })).toBe('auth.errors.generic');
   });
 });
