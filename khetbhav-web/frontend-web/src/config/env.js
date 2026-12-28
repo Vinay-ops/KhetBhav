@@ -4,8 +4,14 @@
 
 const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
 
-/** Base URL for the KhetBhav backend API (empty string = same-origin proxy). */
-export const API_BASE_URL = String(env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+/**
+ * Base URL for the KhetBhav backend API.
+ * Production always uses the Vercel same-origin proxy; this prevents a stale
+ * dashboard environment variable from sending browser requests directly to
+ * the Worker and reintroducing CORS failures.
+ */
+export const API_BASE_URL = (env.PROD ? '/api' : String(env.VITE_API_BASE_URL || ''))
+  .replace(/\/+$/, '');
 
 /** Default request timeout in milliseconds. */
 export const API_TIMEOUT_MS = Number(env.VITE_API_TIMEOUT_MS || 15000);
