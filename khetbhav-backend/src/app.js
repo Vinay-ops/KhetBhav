@@ -16,6 +16,8 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const healthRoutes = require('./routes/healthRoutes');
 
+let workerEnv = null;
+
 function corsOrigin(origin, callback) {
   // Non-browser clients (curl, mobile) send no Origin header - allow them.
   if (!origin) return callback(null, true);
@@ -25,12 +27,30 @@ function corsOrigin(origin, callback) {
   return callback(null, false);
 }
 
-function createApp() {
+let initialized = false;
+function ensureInitialized(req, res, next) {
+  if (initialized) return next();
+  try {
+    // Hyperdrive's connectionString getter must only be read during a request.
+    if (workerEnv?.HYPERDRIVE?.connectionString) {
+      process.env.DATABASE_URL = workerEnv.HYPERDRIVE.connectionString;
+    }
+    config.validate();
+    initialized = true;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+function createApp(options = {}) {
+  workerEnv = options.env || null;
   const app = express();
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
+  app.use(ensureInitialized);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));

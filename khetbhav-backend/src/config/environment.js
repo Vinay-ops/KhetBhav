@@ -55,7 +55,7 @@ const config = {
   },
   database: {
     driver: databaseDriver,
-    url: databaseUrl,
+    get url() { return process.env.DATABASE_URL || ''; },
     ssl: toBool(process.env.DATABASE_SSL, true),
   },
   auth: {
@@ -93,7 +93,7 @@ function validate() {
     if (config.database.driver === 'memory') {
       errors.push('The in-memory database driver cannot be used when NODE_ENV=production.');
     }
-    if (config.database.driver === 'postgres' && !databaseUrl) {
+    if (config.database.driver === 'postgres' && !config.database.url) {
       errors.push('DATABASE_DRIVER=postgres requires DATABASE_URL.');
     }
   } else if (config.auth.mode === 'dev' && !config.auth.allowDevAuth) {
