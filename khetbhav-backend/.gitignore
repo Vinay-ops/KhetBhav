@@ -5,10 +5,3 @@ node_modules/
 *.log
 coverage/
 .DS_Store
-
-# Cloudflare Workers
-.wrangler/
-.dev.vars
-.dev.vars.*
-!.dev.vars.example
-dist-worker/

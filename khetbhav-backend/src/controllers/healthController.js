@@ -21,9 +21,7 @@ async function health(req, res) {
     } catch (error) {
       payload.status = 'degraded';
       payload.database.connected = false;
-      // Expose the error class + message (no connection string) for diagnosis.
-      const msg = error?.message || 'Database is not reachable.';
-      payload.database.error = `${error?.code || error?.constructor?.name || 'Error'}: ${msg}`;
+      payload.database.error = 'Database is not reachable.';
       return res.status(503).json(payload);
     }
   } else {
