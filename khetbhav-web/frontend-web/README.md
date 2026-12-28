@@ -129,8 +129,8 @@ The web app is deployed to Vercel from the existing **`Web`** branch.
    rewrite so client-side routes resolve to `index.html`.)
 3. Add the environment variables under **Settings → Environment Variables**
    (Production):
-   - `VITE_API_BASE_URL` = the deployed Cloudflare Worker URL, e.g.
-     `https://khetbhav-api.<account>.workers.dev/api`
+   - `VITE_API_BASE_URL` = `/api` (the Vercel rewrite proxies this to the
+     Cloudflare Worker and avoids browser CORS restrictions)
 4. Deploy. Every push to `Web` triggers a production deployment.
 
 Do not commit real values — configure them in the Vercel dashboard.
