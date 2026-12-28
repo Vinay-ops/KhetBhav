@@ -1,9 +1,16 @@
 const express = require('express');
-const { issueToken } = require('../controllers/authController');
+const config = require('../config/environment');
+const { signUp, signIn, refresh, resetPassword, issueToken } = require('../controllers/authController');
 
 const router = express.Router();
 
-// POST /auth/dev-token  { uid?, email?, name? }
-router.post('/dev-token', issueToken);
+router.post('/register', signUp);
+router.post('/login', signIn);
+router.post('/refresh', refresh);
+router.post('/reset-password', resetPassword);
+
+if (!config.isProduction && config.auth.allowDevAuth) {
+  router.post('/dev-token', issueToken);
+}
 
 module.exports = router;

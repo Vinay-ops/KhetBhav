@@ -14,7 +14,7 @@
   // driver. The compatibility date must be >= 2025-09-01 so the Node HTTP
   // *server* modules used by the Express integration are enabled automatically.
   // (Firebase ID tokens are verified with `jose` on Workers - see
-  // src/config/firebase.js - so the Firebase Admin SDK is not needed at runtime.)
+  // src/config/firebase.js.)
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
 
@@ -29,7 +29,8 @@
     { "binding": "HYPERDRIVE", "id": "acae8b1df9e548d39aad1e37e7fbc985" }
   ],
 
-  // Non-secret configuration. Secrets (DATABASE_URL, FIREBASE_*, DEV_AUTH_SECRET)
+  // Secrets (DATABASE_URL, FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY,
+  // DEV_AUTH_SECRET)
   // are set with `wrangler secret put <NAME>` and are never stored in this file.
   "vars": {
     "NODE_ENV": "production",

@@ -1,12 +1,11 @@
 // API router assembly.
 //
-// Public routes: /health and (local only) /auth/dev-token.
+// Public routes: /health and authentication endpoints.
 // Every business route is behind the `authenticate` middleware, which resolves
 // the verified token identity into `req.user`. No route trusts a client-supplied
 // user id.
 
 const express = require('express');
-const config = require('../config/environment');
 const { authenticate } = require('../middleware/authenticate');
 
 const healthRoutes = require('./healthRoutes');
@@ -28,11 +27,7 @@ function buildApiRouter() {
   // --- Public ---------------------------------------------------------------
   router.use('/health', healthRoutes);
 
-  // The development token endpoint is only reachable outside production and
-  // only when dev auth is explicitly enabled.
-  if (!config.isProduction && config.auth.allowDevAuth) {
-    router.use('/auth', authRoutes);
-  }
+  router.use('/auth', authRoutes);
 
   // --- Authenticated --------------------------------------------------------
   router.use('/crops', authenticate, cropRoutes);

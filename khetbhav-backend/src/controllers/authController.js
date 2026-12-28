@@ -11,7 +11,28 @@ const devToken = require('../utils/devToken');
 const config = require('../config/environment');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
-const { sendData } = require('../utils/http');
+const { sendCreated, sendData, sendSuccess } = require('../utils/http');
+const firebaseAuthService = require('../services/firebaseAuthService');
+
+const signUp = asyncHandler(async (req, res) => {
+  const result = await firebaseAuthService.signUp(req.body?.email, req.body?.password);
+  return sendCreated(res, result);
+});
+
+const signIn = asyncHandler(async (req, res) => {
+  const result = await firebaseAuthService.signIn(req.body?.email, req.body?.password);
+  return sendData(res, result);
+});
+
+const refresh = asyncHandler(async (req, res) => {
+  const result = await firebaseAuthService.refresh(req.body?.refreshToken);
+  return sendData(res, result);
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  await firebaseAuthService.resetPassword(req.body?.email);
+  return sendSuccess(res, 'If that email is registered, a reset link will be sent.');
+});
 
 const issueToken = asyncHandler(async (req, res) => {
   const { uid, email, name } = req.body || {};
@@ -39,4 +60,4 @@ const issueToken = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { issueToken };
+module.exports = { signUp, signIn, refresh, resetPassword, issueToken };

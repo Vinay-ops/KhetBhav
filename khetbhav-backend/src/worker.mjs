@@ -14,7 +14,7 @@
 //   - compatibility_date on/after 2025-09-01 (auto-enables the Node HTTP
 //     server modules required by Express).
 //
-// Runtime configuration (DATABASE_URL, Firebase Admin credentials, ...) is
+// Runtime configuration (DATABASE_URL, Firebase credentials, ...) is
 // supplied through Worker variables and secrets, never committed to the repo.
 
 import { httpServerHandler } from 'cloudflare:node';

@@ -7,7 +7,8 @@
 #
 # In production these same names are set as Worker secrets with:
 #   npx wrangler secret put DATABASE_URL
-#   npx wrangler secret put FIREBASE_PRIVATE_KEY
+#   npx wrangler secret put FIREBASE_PROJECT_ID
+#   npx wrangler secret put FIREBASE_WEB_API_KEY
 #   ...
 # ---------------------------------------------------------------------------
 
@@ -22,11 +23,9 @@ AUTH_MODE=dev
 ALLOW_DEV_AUTH=true
 DEV_AUTH_SECRET=change-me-local-dev-secret
 
-# Firebase Admin (server-side only - never expose to browsers).
-# On Workers, only FIREBASE_PROJECT_ID is required (jose JWKS verification).
+# Firebase Authentication (server-side only - never expose to browsers).
 FIREBASE_PROJECT_ID=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+FIREBASE_WEB_API_KEY=
 
 CORS_ORIGINS=http://localhost:5173,http://localhost:8787
 

@@ -33,10 +33,9 @@ const databaseDriver = (process.env.DATABASE_DRIVER || (databaseUrl ? 'postgres'
 
 const firebase = {
   projectId: process.env.FIREBASE_PROJECT_ID || '',
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
-  privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  webApiKey: process.env.FIREBASE_WEB_API_KEY || '',
 };
-firebase.configured = Boolean(firebase.projectId && firebase.clientEmail && firebase.privateKey);
+firebase.configured = Boolean(firebase.projectId);
 
 const allowDevAuth = toBool(process.env.ALLOW_DEV_AUTH, false);
 const requestedAuthMode = (process.env.AUTH_MODE || '').toLowerCase();
@@ -85,8 +84,11 @@ function validate() {
     if (config.auth.mode === 'dev' || config.auth.allowDevAuth) {
       errors.push('Dev authentication cannot be enabled when NODE_ENV=production.');
     }
-    if (config.auth.mode === 'firebase' && !firebase.configured) {
-      errors.push('AUTH_MODE=firebase requires FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.');
+    if (config.auth.mode === 'firebase' && !firebase.projectId) {
+      errors.push('AUTH_MODE=firebase requires FIREBASE_PROJECT_ID.');
+    }
+    if (config.auth.mode === 'firebase' && !firebase.webApiKey) {
+      errors.push('AUTH_MODE=firebase requires FIREBASE_WEB_API_KEY.');
     }
     if (config.database.driver === 'memory') {
       errors.push('The in-memory database driver cannot be used when NODE_ENV=production.');

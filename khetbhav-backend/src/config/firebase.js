@@ -1,48 +1,36 @@
-// Firebase Admin SDK boundary (server-side only).
-//
-// The Admin SDK is what makes the Express API the source of truth for identity:
-// the React client sends a Firebase ID token and this module verifies it.
-// Credentials are read from the environment and are NEVER sent to the browser.
-//
-// When credentials are absent the SDK is not initialised; the auth middleware
-// then refuses Firebase-mode requests instead of silently trusting callers.
+// Firebase ID token verification using Google's public signing keys.
 
-const admin = require('firebase-admin');
 const config = require('./environment');
 
-let app = null;
+const JWKS_URL = new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+let remoteJwks;
 
 function isConfigured() {
   return config.auth.firebase.configured;
 }
 
-function getApp() {
-  if (app) return app;
-  if (!isConfigured()) return null;
-
-  app = admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: config.auth.firebase.projectId,
-      clientEmail: config.auth.firebase.clientEmail,
-      privateKey: config.auth.firebase.privateKey,
-    }),
-  });
-
-  return app;
-}
-
 /**
- * Verify a Firebase ID token. `true` enables revocation checking so that
- * disabled/deleted users are rejected.
+ * Verify a Firebase ID token against Firebase's public signing keys and project.
  */
 async function verifyIdToken(idToken) {
   if (!isConfigured()) {
-    const error = new Error('Firebase Admin SDK is not configured.');
+    const error = new Error('Firebase token verification is not configured.');
     error.code = 'firebase/not-configured';
     throw error;
   }
-  getApp();
-  return admin.auth().verifyIdToken(idToken, true);
+
+  const { createRemoteJWKSet, jwtVerify } = await import('jose');
+  remoteJwks ||= createRemoteJWKSet(JWKS_URL);
+  const { payload } = await jwtVerify(idToken, remoteJwks, {
+    algorithms: ['RS256'],
+    audience: config.auth.firebase.projectId,
+    issuer: `https://securetoken.google.com/${config.auth.firebase.projectId}`,
+  });
+
+  return {
+    ...payload,
+    uid: payload.sub,
+  };
 }
 
-module.exports = { getApp, verifyIdToken, isConfigured };
+module.exports = { verifyIdToken, isConfigured };

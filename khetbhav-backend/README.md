@@ -9,7 +9,7 @@ Firebase Authentication ID tokens.
 - **Framework:** Express 5
 - **Language:** JavaScript (CommonJS)
 - **Database:** PostgreSQL via Supabase (`pg`)
-- **Auth:** Firebase Admin SDK (production) / isolated local dev tokens
+- **Auth:** Firebase Identity Toolkit REST API + Firebase ID token verification / isolated local dev tokens
 - **Validation:** Zod
 - **Tests:** Jest + Supertest
 - **Security:** Helmet, CORS allow-list, rate limiting, centralized error handling
@@ -28,7 +28,7 @@ khetbhav-backend/
 │   ├── config/
 │   │   ├── environment.js    # Single source of process.env + fail-fast validation
 │   │   ├── database.js       # pg Pool + type parsers + transactional helper
-│   │   └── firebase.js       # Firebase Admin init + verifyIdToken
+│   │   └── firebase.js       # Firebase ID token verification with Google's public keys
 │   ├── constants/index.js    # Seasons, categories, units, enums, defaults
 │   ├── controllers/          # Thin HTTP handlers (parse → service → respond)
 │   ├── middleware/           # authenticate, validate, errorHandler, rateLimit, logger, notFound
@@ -90,21 +90,33 @@ See [.env.example](.env.example) for the full annotated list. Key variables:
 | `AUTH_MODE` | `firebase` (production) or `dev` (local only). |
 | `ALLOW_DEV_AUTH` | Must be `true` to enable the local dev-token endpoint. |
 | `DEV_AUTH_SECRET` | Local-only HMAC secret for dev tokens. |
-| `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | Firebase Admin service-account credentials (server-side only). |
+| `FIREBASE_PROJECT_ID` | Firebase project used to validate ID tokens. |
+| `FIREBASE_WEB_API_KEY` | Backend-only key used for Firebase sign-in, registration, refresh, and password reset requests. |
 | `ENABLE_DEMO_SEED` | Permit demonstration seeding (forced `false` in production). |
 
 `src/config/environment.js` validates configuration at startup and **fails
-fast** in production if dev auth, the memory driver, or missing Firebase
-credentials are detected.
+fast** in production if dev auth, the memory driver, or required Firebase
+configuration is missing.
+
+For Cloudflare Workers, configure Firebase values server-side:
+
+```bash
+npx wrangler secret put FIREBASE_PROJECT_ID
+npx wrangler secret put FIREBASE_WEB_API_KEY
+```
 
 ---
 
 ## 4. Authentication
 
-- Production: the client sends `Authorization: Bearer <firebase_id_token>`.
-  Express verifies it with the Firebase Admin SDK (including revocation checks).
+- Production: the client sends credentials to the backend's `/api/auth/login`
+  and `/api/auth/register` endpoints. The backend calls Firebase Identity
+  Toolkit and returns Firebase ID/refresh tokens. Express verifies ID tokens
+  against Google's public signing keys before accessing protected routes.
 - The verified identity is resolved into `req.user`. **No route trusts a
   user id supplied in the body or query string.**
+- Password reset is requested through `POST /api/auth/reset-password`; the
+  backend responds uniformly whether or not an account exists.
 - Local development: when `NODE_ENV !== production` **and**
   `ALLOW_DEV_AUTH=true`, `POST /api/auth/dev-token` issues a short-lived
   HMAC-signed token. This endpoint is never mounted in production and the
@@ -121,6 +133,7 @@ envelope: `{ "error": { "code", "message", "details"? } }`.
 | Area | Endpoints |
 | --- | --- |
 | Health | `GET /api/health` |
+| Auth | `POST /api/auth/register`, `/login`, `/refresh`, `/reset-password` |
 | Auth (local only) | `POST /api/auth/dev-token` |
 | Crops | `GET/POST /api/crops`, `GET /api/crops/summary`, `GET/PATCH/PUT/DELETE /api/crops/:cropId` |
 | Crop Diary | `GET/POST /api/transactions`, `GET /api/transactions/summary`, `GET/PATCH/PUT/DELETE /api/transactions/:transactionId` |
@@ -162,8 +175,8 @@ comparison, alert CRUD, and user settings.
 
 ## 8. Security notes
 
-- Firebase Admin credentials, Supabase service-role keys and the database URL
-  are **server-side only** and are never returned to the browser.
+- Firebase configuration, Supabase service-role keys and the database URL are
+  **server-side only** and are never returned to the browser.
 - Helmet, CORS allow-listing and rate limiting are applied globally.
 - Error responses never leak stack traces or raw database errors.
 - Demonstration data is clearly labelled (`isDemonstration`, `source`) and can

@@ -20,10 +20,14 @@ function extractBearer(req) {
 async function verifyFirebaseToken(token) {
   try {
     const decoded = await firebase.verifyIdToken(token);
+    const uid = decoded.uid || decoded.sub;
+    if (!uid) {
+      throw ApiError.unauthorized('The authentication token is invalid.', { provider: 'firebase' });
+    }
     return {
       provider: 'firebase',
-      subject: decoded.uid,
-      firebaseUid: decoded.uid,
+      subject: uid,
+      firebaseUid: uid,
       email: decoded.email || null,
       name: decoded.name || null,
     };
