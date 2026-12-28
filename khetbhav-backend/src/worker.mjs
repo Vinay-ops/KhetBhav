@@ -37,13 +37,23 @@ process.env.KHETBHAV_RUNTIME = 'workers';
 // under `wrangler dev`, "production" under `wrangler deploy`), which already
 // matches the value the app expects on each runtime.
 function bridgeBindingsToProcessEnv() {
+  const useHyperdrive = Boolean(env?.HYPERDRIVE?.connectionString);
+
   for (const [key, value] of Object.entries(env || {})) {
+    // When Hyperdrive is bound, it provides a local connection string that 'pg'
+    // can use inside a Worker. Skip the raw DATABASE_URL secret in that case
+    // (raw TCP to external Postgres is not supported by the Workers runtime).
+    if (useHyperdrive && key === 'DATABASE_URL') continue;
     if (typeof value !== 'string') continue;
     try {
       process.env[key] = value;
     } catch {
       // Some runtime-exposed keys are read-only; ignore them.
     }
+  }
+
+  if (useHyperdrive) {
+    process.env.DATABASE_URL = env.HYPERDRIVE.connectionString;
   }
 }
 

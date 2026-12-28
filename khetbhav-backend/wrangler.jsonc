@@ -22,6 +22,19 @@
     "enabled": true
   },
 
+  // Cloudflare Hyperdrive — proxies the TCP connection to Supabase PostgreSQL
+  // on Cloudflare's side so 'pg' can connect from inside a Worker (raw TCP to
+  // external Postgres is not supported by the Workers runtime).
+  //
+  // Create with:
+  //   npx wrangler hyperdrive create khetbhav-db --connection-string="postgresql://..."
+  // Then uncomment the block below and replace <hyperdrive-id> with the ID
+  // Wrangler outputs.
+  //
+  // "hyperdrive": [
+  //   { "binding": "HYPERDRIVE", "id": "<hyperdrive-id>" }
+  // ],
+
   // Non-secret configuration. Secrets (DATABASE_URL, FIREBASE_*, DEV_AUTH_SECRET)
   // are set with `wrangler secret put <NAME>` and are never stored in this file.
   "vars": {
