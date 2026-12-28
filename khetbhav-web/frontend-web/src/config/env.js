@@ -28,8 +28,30 @@ export const STORAGE_NAMESPACE = env.VITE_STORAGE_NAMESPACE || 'khetbhav';
 /** Key under which the auth token is stored (used by the API client). */
 export const AUTH_TOKEN_STORAGE_KEY = 'khetbhav:auth:token';
 
-/** Firebase / Supabase are plan-only for now. Keep switches off until wired. */
-export const FIREBASE_ENABLED = env.VITE_FIREBASE_ENABLED === 'true';
+/**
+ * Firebase web configuration. These values are public (safe to expose in the
+ * browser) and come from the Firebase console project settings.
+ */
+export const FIREBASE_CONFIG = {
+  apiKey: env.VITE_FIREBASE_API_KEY || '',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: env.VITE_FIREBASE_APP_ID || '',
+};
+
+/**
+ * Firebase Authentication is considered enabled only when every required
+ * config field is present. When they are missing the app surfaces a clear
+ * "authentication not configured" state instead of inventing credentials.
+ */
+const REQUIRED_FIREBASE_FIELDS = ['apiKey', 'authDomain', 'projectId', 'appId'];
+export const FIREBASE_ENABLED = REQUIRED_FIREBASE_FIELDS.every((field) =>
+  Boolean(FIREBASE_CONFIG[field])
+);
+
+/** Supabase is plan-only for now. Keep the switch off until wired. */
 export const SUPABASE_ENABLED = env.VITE_SUPABASE_ENABLED === 'true';
 
 /** True when the app should talk to the local development data provider. */

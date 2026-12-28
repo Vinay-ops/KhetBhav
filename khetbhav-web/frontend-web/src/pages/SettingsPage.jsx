@@ -14,6 +14,7 @@ import {
 } from '../constants/app';
 import { validateProfile } from '../utils/validation';
 import { useDisclosure } from '../hooks/useDisclosure';
+import { AUTH_CONFIGURED, signOutUser } from '../services/auth/authService';
 
 function toFormState(profile = {}) {
   return {
@@ -52,6 +53,7 @@ export default function SettingsPage() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const resetModal = useDisclosure(false);
 
   // Re-seed the form when the profile finishes loading or is replaced
@@ -111,6 +113,18 @@ export default function SettingsPage() {
       // Errors are surfaced through the toast provider.
     } finally {
       setResetting(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOutUser();
+      toast.success('toast.signedOut');
+    } catch {
+      toast.error('toast.error');
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -331,18 +345,35 @@ export default function SettingsPage() {
         <h3 className="font-headline text-headline-sm text-light-on-surface">
           {t('settings.accountManagement')}
         </h3>
-        <p className="font-body text-body-sm text-light-on-surface-variant">{t('settings.accountHint')}</p>
-        <div className="flex flex-wrap gap-gutter-sm">
-          <Button variant="secondary" disabled>
-            {t('settings.connectedLater')}
-          </Button>
-          <Button variant="ghost" disabled>
-            {t('settings.signOut')}
-          </Button>
-        </div>
-        <span className="font-body text-body-sm text-light-on-surface-variant">
-          {t('settings.signOutHint')}
-        </span>
+        {AUTH_CONFIGURED ? (
+          <>
+            <div className="flex flex-wrap gap-gutter-sm">
+              <Button variant="ghost" icon="logout" disabled={signingOut} onClick={handleSignOut}>
+                {t('settings.signOut')}
+              </Button>
+            </div>
+            <span className="font-body text-body-sm text-light-on-surface-variant">
+              {t('settings.signOutConnectedHint')}
+            </span>
+          </>
+        ) : (
+          <>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              {t('settings.accountHint')}
+            </p>
+            <div className="flex flex-wrap gap-gutter-sm">
+              <Button variant="secondary" disabled>
+                {t('settings.connectedLater')}
+              </Button>
+              <Button variant="ghost" disabled>
+                {t('settings.signOut')}
+              </Button>
+            </div>
+            <span className="font-body text-body-sm text-light-on-surface-variant">
+              {t('settings.signOutHint')}
+            </span>
+          </>
+        )}
       </article>
 
       {/* Demonstration data */}

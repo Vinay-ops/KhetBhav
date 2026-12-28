@@ -34,7 +34,10 @@ export function clearAuthToken() {
 }
 
 // --- Core request ------------------------------------------------------------
-async function request(path, options = {}) {
+// Perform a single HTTP attempt. The token provider may be synchronous or
+// asynchronous (Firebase returns a promise); `forceRefreshToken` asks it for a
+// freshly minted token.
+async function sendRequest(path, options = {}, forceRefreshToken = false) {
   const {
     method = 'GET',
     body,
@@ -43,17 +46,12 @@ async function request(path, options = {}) {
     signal: externalSignal,
   } = options;
 
-  if (!API_BASE_URL) {
-    throw new ApiError('API base URL is not configured (VITE_API_BASE_URL).', {
-      code: 'NO_BASE_URL',
-    });
-  }
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
-  const token = tokenProvider?.();
 
   try {
+    const token = await tokenProvider?.(forceRefreshToken);
+
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: {
@@ -89,6 +87,25 @@ async function request(path, options = {}) {
     });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function request(path, options = {}) {
+  if (!API_BASE_URL) {
+    throw new ApiError('API base URL is not configured (VITE_API_BASE_URL).', {
+      code: 'NO_BASE_URL',
+    });
+  }
+
+  try {
+    return await sendRequest(path, options, false);
+  } catch (error) {
+    // A 401 usually means the ID token expired between requests: force a token
+    // refresh and retry the request exactly once.
+    const isUnauthorized =
+      error instanceof ApiError && error.code === 'HTTP_ERROR' && error.status === 401;
+    if (!isUnauthorized || options.skipAuthRetry) throw error;
+    return sendRequest(path, options, true);
   }
 }
 

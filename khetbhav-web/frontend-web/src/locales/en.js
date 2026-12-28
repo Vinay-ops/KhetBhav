@@ -7,6 +7,39 @@ export default {
     tagline: 'Agri-Finance',
   },
 
+  auth: {
+    loading: 'Checking your sign-in…',
+    signIn: 'Sign in',
+    signUp: 'Sign up',
+    createAccount: 'Create account',
+    signInTitle: 'Welcome back',
+    signInSubtitle: 'Sign in to access your farm finances.',
+    signUpTitle: 'Create your account',
+    signUpSubtitle: 'Start tracking crops, expenses, and mandi earnings.',
+    email: 'Email',
+    password: 'Password',
+    submitting: 'Please wait…',
+    noAccount: 'New to KhetBhav?',
+    haveAccount: 'Already have an account?',
+    signOut: 'Sign out',
+    notConfiguredTitle: 'Authentication not configured',
+    notConfiguredMessage:
+      'Firebase Authentication is not set up for this deployment. Add the VITE_FIREBASE_* variables to enable sign-in — no credentials are bundled with the app.',
+    errors: {
+      generic: 'Something went wrong. Please try again.',
+      required: 'Please enter both your email and password.',
+      invalidCredentials: 'Incorrect email or password. Please try again.',
+      userNotFound: 'No account found with this email address.',
+      invalidEmail: 'Please enter a valid email address.',
+      emailInUse: 'An account already exists with this email address.',
+      weakPassword: 'Please choose a stronger password (at least 6 characters).',
+      tooManyRequests: 'Too many attempts. Please wait a moment and try again.',
+      network: 'Network error. Check your connection and try again.',
+      operationNotAllowed: 'Email/password sign-in is not enabled for this project.',
+      notConfigured: 'Authentication is not configured.',
+    },
+  },
+
   nav: {
     dashboard: 'Dashboard',
     crops: 'My Crops',
@@ -331,6 +364,7 @@ export default {
     savedSuccess: 'Settings saved successfully.',
     signOut: 'Sign out',
     signOutHint: 'Available once authentication is connected.',
+    signOutConnectedHint: 'You are signed in. Signing out returns to the login screen.',
     farmName: 'Farm Name',
   },
 
@@ -379,6 +413,7 @@ export default {
     priceAdded: 'Mandi price added.',
     profileSaved: 'Profile saved.',
     settingsSaved: 'Settings saved.',
+    signedOut: 'Signed out.',
     error: 'Something went wrong. Please try again.',
   },
 
