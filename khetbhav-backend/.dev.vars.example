@@ -28,3 +28,6 @@ FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 
 CORS_ORIGINS=http://localhost:5173,http://localhost:8787
+
+# Seed sample crop data on startup (development only).
+ENABLE_DEMO_SEED=true
