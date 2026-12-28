@@ -99,9 +99,11 @@ See [.env.example](.env.example) for the full annotated list. Key variables:
 | `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | Firebase Admin service-account credentials (server-side only). |
 | `ENABLE_DEMO_SEED` | Permit demonstration seeding (forced `false` in production). |
 
-`src/config/environment.js` validates configuration at startup and **fails
-fast** in production if dev auth, the memory driver, or missing Firebase
-credentials are detected.
+`src/config/environment.js` validates configuration and **fails fast** in
+production if dev auth, the memory driver, or missing Firebase credentials are
+detected. On Node this happens at startup (`src/server.js`); on Cloudflare
+Workers it happens on the first request, so that Worker version uploads (which
+evaluate the module's top-level code before secrets are bound) are not broken.
 
 ---
 
@@ -200,6 +202,10 @@ use `src/server.js`.
   so `src/config/environment.js` behaves identically on both runtimes.
 - `express-rate-limit` is initialised lazily on the first request (Workers
   forbid async I/O and random generation in the global scope).
+- Environment validation also runs lazily, on the first request, not at module
+  scope. Cloudflare evaluates a Worker's top-level code when uploading a version
+  (before secrets are bound), so a global-scope throw would fail the deployment.
+  The fail-fast guarantee is preserved at runtime.
 
 ### Local Worker run
 

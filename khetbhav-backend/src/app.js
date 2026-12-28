@@ -25,12 +25,30 @@ function corsOrigin(origin, callback) {
   return callback(null, false);
 }
 
+// Configuration is validated on the first request rather than at module load.
+// Cloudflare evaluates a Worker's top-level code when uploading a version -
+// before secrets are bound - so validating in global scope would fail the
+// deployment. Doing it here keeps the fail-fast guarantee (unsafe production
+// configuration is rejected explicitly) without breaking the deploy.
+let configValidated = false;
+function ensureValidConfig(req, res, next) {
+  if (configValidated) return next();
+  try {
+    config.validate();
+    configValidated = true;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
 function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
+  app.use(ensureValidConfig);
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));

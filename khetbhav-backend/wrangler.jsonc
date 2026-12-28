@@ -3,8 +3,9 @@
   // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
   "$schema": "node_modules/wrangler/config-schema.json",
 
-  // Worker name — this becomes khetbhav-api.<account>.workers.dev
-  "name": "khetbhav-api",
+  // Worker name — this becomes khetbhav.<account>.workers.dev. It must match the
+  // Cloudflare Workers project (Workers Builds overrides any mismatch).
+  "name": "khetbhav",
 
   // Express application entry point (bridged to the Workers fetch handler).
   "main": "src/worker.mjs",

@@ -31,15 +31,19 @@ process.env.KHETBHAV_RUNTIME = 'workers';
 // Bridge Worker bindings (vars + secrets) into `process.env` BEFORE the
 // application modules are evaluated, so `src/config/environment.js` reads the
 // Cloudflare-provided configuration exactly like it reads a local `.env`.
+//
+// Bindings take precedence over any value the runtime pre-populates. Wrangler
+// also `define`s `process.env.NODE_ENV` as a compile-time constant ("development"
+// under `wrangler dev`, "production" under `wrangler deploy`), which already
+// matches the value the app expects on each runtime.
 function bridgeBindingsToProcessEnv() {
-  try {
-    for (const [key, value] of Object.entries(env || {})) {
-      if (typeof value === 'string' && process.env[key] === undefined) {
-        process.env[key] = value;
-      }
+  for (const [key, value] of Object.entries(env || {})) {
+    if (typeof value !== 'string') continue;
+    try {
+      process.env[key] = value;
+    } catch {
+      // Some runtime-exposed keys are read-only; ignore them.
     }
-  } catch {
-    // A binding that is not enumerable/string cannot be bridged; ignore it.
   }
 }
 
@@ -47,11 +51,12 @@ bridgeBindingsToProcessEnv();
 
 // Load the application AFTER the bindings are in place (dynamic import so the
 // configuration module always sees the Worker environment).
+//
+// NOTE: configuration is NOT validated here. Cloudflare evaluates a Worker's
+// top-level code when uploading a new version - at which point secrets are not
+// yet bound - so a global-scope throw would fail the deployment. Validation now
+// runs lazily on the first request (see src/app.js) and still fails fast.
 const { createApp } = (await import('./app.js')).default ?? {};
-const config = (await import('./config/environment.js')).default;
-
-// Fail fast on unsafe production configuration (same rules as src/server.js).
-config.validate();
 
 const app = createApp();
 app.listen(PORT);
