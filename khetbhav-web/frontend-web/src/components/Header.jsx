@@ -1,19 +1,17 @@
-import { USER_PROFILE } from '../data/dashboardData';
+import { LANGUAGES } from '../constants/app';
+import { useSettings, useTranslation } from '../context/SettingsContext';
 
-export default function Header({
-  onOpenSidebar,
-  language,
-  onLanguageChange,
-  searchQuery,
-  onSearchChange,
-}) {
+export default function Header({ pageTitle = 'Dashboard', onOpenSidebar, searchQuery = '', onSearchChange }) {
+  const { t, language, setLanguage } = useTranslation();
+  const { profile } = useSettings();
+
   return (
     <header className="sticky top-0 z-20 h-16 bg-light-surface-container border-b border-light-outline-variant px-gutter-base lg:px-gutter-xl flex items-center justify-between gap-gutter-base">
       <div className="flex items-center gap-gutter-md min-w-0">
         <button
           type="button"
           onClick={onOpenSidebar}
-          aria-label="Open navigation menu"
+          aria-label={t('header.openMenu')}
           className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low"
         >
           <span className="material-symbols-outlined" style={{ fontSize: '20px' }} aria-hidden="true">
@@ -26,14 +24,14 @@ export default function Header({
             aria-label="Breadcrumb"
             className="hidden sm:flex items-center gap-gutter-xs text-light-on-surface-variant"
           >
-            <span className="font-label text-label-sm">KhetBhav</span>
+            <span className="font-label text-label-sm">{t('app.name')}</span>
             <span className="material-symbols-outlined" style={{ fontSize: '14px' }} aria-hidden="true">
               chevron_right
             </span>
-            <span className="font-label text-label-sm text-light-on-surface">Dashboard</span>
+            <span className="font-label text-label-sm text-light-on-surface">{pageTitle}</span>
           </nav>
           <h1 className="font-headline text-headline-sm text-light-on-surface sm:hidden">
-            Dashboard
+            {pageTitle}
           </h1>
         </div>
       </div>
@@ -52,9 +50,9 @@ export default function Header({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            aria-label="Search crops, expenses, or mandis"
-            placeholder="Search crops, expenses, mandis..."
+            onChange={(event) => onSearchChange?.(event.target.value)}
+            aria-label={t('header.searchLabel')}
+            placeholder={t('header.searchPlaceholder')}
             className="w-full pl-9 pr-3 py-1.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
           />
         </div>
@@ -62,24 +60,26 @@ export default function Header({
         {/* Language Selector */}
         <div className="relative">
           <label htmlFor="language-select" className="sr-only">
-            Select Language
+            {t('header.selectLanguage')}
           </label>
           <select
             id="language-select"
             value={language}
-            onChange={(e) => onLanguageChange(e.target.value)}
+            onChange={(event) => setLanguage(event.target.value)}
             className="rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface font-label text-label-md py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none cursor-pointer"
           >
-            <option value="en">English</option>
-            <option value="mr">मराठी (Marathi)</option>
-            <option value="hi">हिन्दी (Hindi)</option>
+            {LANGUAGES.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nativeLabel}
+              </option>
+            ))}
           </select>
         </div>
 
         {/* Notification Icon */}
         <button
           type="button"
-          aria-label="Notifications (2 unread)"
+          aria-label={t('header.notifications')}
           className="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined" style={{ fontSize: '20px' }} aria-hidden="true">
@@ -91,19 +91,23 @@ export default function Header({
           />
         </button>
 
-        {/* Profile Dropdown */}
+        {/* Profile */}
         <button
           type="button"
-          aria-label={`Account menu for ${USER_PROFILE.name}`}
+          aria-label={t('header.accountMenu', { name: profile?.name })}
           className="inline-flex items-center gap-gutter-sm pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change"
         >
-          <img
-            src={USER_PROFILE.avatarUrl}
-            alt=""
-            className="w-7 h-7 rounded-full object-cover"
-          />
+          {profile?.avatarUrl ? (
+            <img src={profile.avatarUrl} alt="" className="w-7 h-7 rounded-full object-cover" />
+          ) : (
+            <span className="w-7 h-7 rounded-full bg-light-surface-container-high flex items-center justify-center">
+              <span className="material-symbols-outlined text-light-on-surface-variant" style={{ fontSize: '18px' }} aria-hidden="true">
+                person
+              </span>
+            </span>
+          )}
           <span className="hidden sm:inline font-label text-label-md text-light-on-surface">
-            {USER_PROFILE.shortName}
+            {profile?.shortName || profile?.name}
           </span>
           <span
             className="material-symbols-outlined text-light-on-surface-variant"

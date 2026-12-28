@@ -1,6 +1,15 @@
-import { NAV_ITEMS, USER_PROFILE } from '../data/dashboardData';
+import { NavLink } from 'react-router-dom';
+import { NAV_ITEMS } from '../constants/app';
+import { useSettings, useTranslation } from '../context/SettingsContext';
+import { useAlerts } from '../context/AlertsContext';
 
-export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
+export default function Sidebar({ isOpen, onClose }) {
+  const { t } = useTranslation();
+  const { profile } = useSettings();
+  const { alerts } = useAlerts();
+
+  const activeAlertCount = alerts.filter((alert) => alert.enabled).length;
+
   return (
     <>
       {isOpen && (
@@ -20,13 +29,9 @@ export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
         <div className="flex flex-col">
           {/* Brand Identity */}
           <div className="h-16 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
-            <a
-              href="#dashboard"
-              onClick={(e) => {
-                e.preventDefault();
-                onSelectNav('dashboard');
-                onClose();
-              }}
+            <NavLink
+              to="/"
+              onClick={onClose}
               className="flex items-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded"
             >
               <div className="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
@@ -48,18 +53,18 @@ export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
               </div>
               <div className="flex flex-col">
                 <span className="font-headline text-headline-sm text-light-on-surface leading-none">
-                  KhetBhav
+                  {t('app.name')}
                 </span>
                 <span className="font-label text-label-sm text-light-on-surface-variant mt-0.5">
-                  Agri-Finance
+                  {t('app.tagline')}
                 </span>
               </div>
-            </a>
+            </NavLink>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close navigation menu"
+              aria-label={t('header.closeMenu')}
               className="lg:hidden p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low"
             >
               <span className="material-symbols-outlined" style={{ fontSize: '20px' }} aria-hidden="true">
@@ -71,22 +76,20 @@ export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
           {/* Navigation Links */}
           <nav className="p-gutter-base flex flex-col gap-gutter-xs">
             {NAV_ITEMS.map((item) => {
-              const isActive = activeNav === item.id;
+              const badgeCount = item.id === 'alerts' ? activeAlertCount : item.badgeCount;
               return (
-                <a
+                <NavLink
                   key={item.id}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onSelectNav(item.id);
-                    onClose();
-                  }}
-                  className={`flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ${
-                    isActive
-                      ? 'bg-light-primary text-light-on-primary'
-                      : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
-                  }`}
+                  to={item.path}
+                  end={item.path === '/'}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ${
+                      isActive
+                        ? 'bg-light-primary text-light-on-primary'
+                        : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                    }`
+                  }
                 >
                   <div className="flex items-center gap-gutter-md">
                     <span
@@ -96,14 +99,14 @@ export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
                     >
                       {item.icon}
                     </span>
-                    <span className="font-label text-label-lg">{item.label}</span>
+                    <span className="font-label text-label-lg">{t(item.labelKey)}</span>
                   </div>
-                  {item.badgeCount ? (
+                  {badgeCount ? (
                     <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container tabular-nums">
-                      <span className="font-label text-label-sm">{item.badgeCount}</span>
+                      <span className="font-label text-label-sm">{badgeCount}</span>
                     </span>
                   ) : null}
-                </a>
+                </NavLink>
               );
             })}
           </nav>
@@ -112,17 +115,25 @@ export default function Sidebar({ isOpen, onClose, activeNav, onSelectNav }) {
         {/* Bottom User Profile Section */}
         <div className="p-gutter-base border-t border-light-outline-variant">
           <div className="flex items-center gap-gutter-md p-gutter-sm rounded bg-light-surface border border-light-outline-variant">
-            <img
-              src={USER_PROFILE.avatarUrl}
-              alt={USER_PROFILE.name}
-              className="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0"
-            />
+            {profile?.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                className="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0"
+              />
+            ) : (
+              <span className="w-10 h-10 rounded-full bg-light-surface-container-high flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-light-on-surface-variant" style={{ fontSize: '20px' }} aria-hidden="true">
+                  person
+                </span>
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <p className="font-title text-title-md text-light-on-surface truncate">
-                {USER_PROFILE.name}
+                {profile?.name}
               </p>
               <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                {USER_PROFILE.location}
+                {profile?.village ? `${profile.village}, ${profile.district}` : profile?.district}
               </p>
             </div>
           </div>
