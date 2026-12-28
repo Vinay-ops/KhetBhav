@@ -12,10 +12,13 @@ export const API_TIMEOUT_MS = Number(env.VITE_API_TIMEOUT_MS || 15000);
 
 /**
  * Which data provider backs the service layer.
- * - 'mock' (default): in-browser development provider persisted to localStorage.
- * - 'http': real HTTP client that talks to `API_BASE_URL`.
+ * - 'http' (default): real HTTP client that talks to `API_BASE_URL`.
+ * - 'mock': in-browser development provider persisted to localStorage.
+ *
+ * The running application talks to the Express API by default; the mock
+ * provider is reserved for unit tests (see vite.config.js test.env).
  */
-export const DATA_PROVIDER = env.VITE_DATA_PROVIDER || 'mock';
+export const DATA_PROVIDER = env.VITE_DATA_PROVIDER || 'http';
 
 export const APP_NAME = 'KhetBhav';
 

@@ -10,7 +10,9 @@ import { createCollectionStore, createId, simulate } from '../mock/store';
 import { CROP_SEED } from '../mock/mockData';
 import { toSafeNumber } from '../../utils/number';
 
-const store = createCollectionStore('crops', CROP_SEED);
+// Sample records are only ever loaded for the isolated mock provider; the
+// running application uses the HTTP provider and starts from real API data.
+const store = createCollectionStore('crops', useMockProvider ? CROP_SEED : []);
 
 function normalizeCrop(input = {}, existing = {}) {
   const now = new Date().toISOString();

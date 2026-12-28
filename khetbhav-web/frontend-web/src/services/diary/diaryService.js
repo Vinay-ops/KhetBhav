@@ -6,7 +6,7 @@ import { createCollectionStore, createId, simulate } from '../mock/store';
 import { TRANSACTION_SEED } from '../mock/mockData';
 import { toSafeNumber, roundCurrency, multiplyCurrency } from '../../utils/number';
 
-const store = createCollectionStore('transactions', TRANSACTION_SEED);
+const store = createCollectionStore('transactions', useMockProvider ? TRANSACTION_SEED : []);
 
 /**
  * Normalise a transaction.

@@ -7,7 +7,7 @@ import { createCollectionStore, simulate, resetAllStores } from '../mock/store';
 import { PROFILE_SEED } from '../mock/mockData';
 import { toSafeNumber } from '../../utils/number';
 
-const store = createCollectionStore('profile', [PROFILE_SEED]);
+const store = createCollectionStore('profile', useMockProvider ? [PROFILE_SEED] : []);
 
 function readProfile() {
   return store.getById(PROFILE_SEED.id) || store.all()[0] || { ...PROFILE_SEED };

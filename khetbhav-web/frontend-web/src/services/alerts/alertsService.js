@@ -10,8 +10,8 @@ import { createCollectionStore, createId, simulate } from '../mock/store';
 import { ALERT_SEED, ALERT_HISTORY_SEED } from '../mock/mockData';
 import { toSafeNumber } from '../../utils/number';
 
-const store = createCollectionStore('alerts', ALERT_SEED);
-const historyStore = createCollectionStore('alertHistory', ALERT_HISTORY_SEED);
+const store = createCollectionStore('alerts', useMockProvider ? ALERT_SEED : []);
+const historyStore = createCollectionStore('alertHistory', useMockProvider ? ALERT_HISTORY_SEED : []);
 
 function normalizeAlert(input = {}, existing = {}) {
   const now = new Date().toISOString();

@@ -8,8 +8,8 @@ import { createCollectionStore, createId, simulate } from '../mock/store';
 import { MANDI_SEED, MANDI_HISTORY_SEED } from '../mock/mockData';
 import { toSafeNumber } from '../../utils/number';
 
-const store = createCollectionStore('mandi', MANDI_SEED);
-const historyStore = createCollectionStore('mandiHistory', MANDI_HISTORY_SEED);
+const store = createCollectionStore('mandi', useMockProvider ? MANDI_SEED : []);
+const historyStore = createCollectionStore('mandiHistory', useMockProvider ? MANDI_HISTORY_SEED : []);
 
 function normalizeRate(input = {}, existing = {}) {
   const now = new Date().toISOString();
