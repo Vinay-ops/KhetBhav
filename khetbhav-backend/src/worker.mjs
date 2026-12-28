@@ -36,24 +36,29 @@ process.env.KHETBHAV_RUNTIME = 'workers';
 // also `define`s `process.env.NODE_ENV` as a compile-time constant ("development"
 // under `wrangler dev`, "production" under `wrangler deploy`), which already
 // matches the value the app expects on each runtime.
+//
+// IMPORTANT: Hyperdrive's `.connectionString` property triggers async I/O which
+// Cloudflare disallows in global scope (at version-upload time). The Hyperdrive
+// binding is therefore skipped here and its connection string is read lazily on
+// the first request inside `src/app.js` (where async I/O is permitted).
 function bridgeBindingsToProcessEnv() {
-  const useHyperdrive = Boolean(env?.HYPERDRIVE?.connectionString);
+  const hasHyperdrive = 'HYPERDRIVE' in (env || {});
 
-  for (const [key, value] of Object.entries(env || {})) {
-    // When Hyperdrive is bound, it provides a local connection string that 'pg'
-    // can use inside a Worker. Skip the raw DATABASE_URL secret in that case
-    // (raw TCP to external Postgres is not supported by the Workers runtime).
-    if (useHyperdrive && key === 'DATABASE_URL') continue;
-    if (typeof value !== 'string') continue;
+  // Object.keys returns property NAMES only (no getter calls). Object.entries
+  // would call the getter for every binding, including Hyperdrive, and trigger
+  // the disallowed async I/O.
+  for (const key of Object.keys(env || {})) {
+    if (key === 'HYPERDRIVE') continue;
+    // When Hyperdrive is bound it provides DATABASE_URL lazily on the first
+    // request. Skip the raw secret so pg uses the Hyperdrive connection.
+    if (hasHyperdrive && key === 'DATABASE_URL') continue;
     try {
+      const value = env[key];
+      if (typeof value !== 'string') continue;
       process.env[key] = value;
     } catch {
       // Some runtime-exposed keys are read-only; ignore them.
     }
-  }
-
-  if (useHyperdrive) {
-    process.env.DATABASE_URL = env.HYPERDRIVE.connectionString;
   }
 }
 
@@ -66,9 +71,12 @@ bridgeBindingsToProcessEnv();
 // top-level code when uploading a new version - at which point secrets are not
 // yet bound - so a global-scope throw would fail the deployment. Validation now
 // runs lazily on the first request (see src/app.js) and still fails fast.
+//
+// The Worker `env` object is passed to createApp so the app can read the
+// Hyperdrive connection string lazily inside a request handler.
 const { createApp } = (await import('./app.js')).default ?? {};
 
-const app = createApp();
+const app = createApp({ env });
 app.listen(PORT);
 
 export default httpServerHandler({ port: PORT });
