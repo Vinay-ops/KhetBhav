@@ -22,7 +22,8 @@ AUTH_MODE=dev
 ALLOW_DEV_AUTH=true
 DEV_AUTH_SECRET=change-me-local-dev-secret
 
-# Firebase Admin service account (server-side only - never expose to browsers).
+# Firebase Admin (server-side only - never expose to browsers).
+# On Workers, only FIREBASE_PROJECT_ID is required (jose JWKS verification).
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"

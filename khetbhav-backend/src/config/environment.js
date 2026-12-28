@@ -65,7 +65,12 @@ const firebase = {
   clientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
   privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
 };
-firebase.configured = Boolean(firebase.projectId && firebase.clientEmail && firebase.privateKey);
+// On Cloudflare Workers, token verification uses jose against Google's public
+// JWKS - which only requires the project ID. The Admin SDK (clientEmail +
+// privateKey) is used on Node only and is never loaded inside a Worker.
+firebase.configured = runtime === 'workers'
+  ? Boolean(firebase.projectId)
+  : Boolean(firebase.projectId && firebase.clientEmail && firebase.privateKey);
 
 const allowDevAuth = toBool(process.env.ALLOW_DEV_AUTH, false);
 const requestedAuthMode = (process.env.AUTH_MODE || '').toLowerCase();
@@ -116,7 +121,7 @@ function validate() {
       errors.push('Dev authentication cannot be enabled when NODE_ENV=production.');
     }
     if (config.auth.mode === 'firebase' && !firebase.configured) {
-      errors.push('AUTH_MODE=firebase requires FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.');
+      errors.push('AUTH_MODE=firebase requires FIREBASE_PROJECT_ID (and FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY on Node).');
     }
     if (config.database.driver === 'memory') {
       errors.push('The in-memory database driver cannot be used when NODE_ENV=production.');
