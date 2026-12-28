@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+# KhetBhav backend - Cloudflare Workers LOCAL development secrets
+#
+# `wrangler dev` loads these values into the local Worker runtime (mirrors
+# `.env` for the plain Node server). Copy this file to `.dev.vars` and fill in
+# real values. NEVER commit `.dev.vars` (it is git-ignored).
+#
+# In production these same names are set as Worker secrets with:
+#   npx wrangler secret put DATABASE_URL
+#   npx wrangler secret put FIREBASE_PRIVATE_KEY
+#   ...
+# ---------------------------------------------------------------------------
+
+# Local wrangler dev keeps the in-memory driver and dev auth so no external
+# services are required. Override with real values to test Supabase/Firebase.
+NODE_ENV=development
+DATABASE_DRIVER=memory
+DATABASE_URL=
+DATABASE_SSL=true
+
+AUTH_MODE=dev
+ALLOW_DEV_AUTH=true
+DEV_AUTH_SECRET=change-me-local-dev-secret
+
+# Firebase Admin service account (server-side only - never expose to browsers).
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+
+CORS_ORIGINS=http://localhost:5173,http://localhost:8787

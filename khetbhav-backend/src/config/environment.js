@@ -4,11 +4,40 @@
 // `process.env` directly. Invalid production configuration fails fast at
 // startup instead of surfacing as a confusing runtime error later.
 
-require('dotenv').config();
+// Load a local `.env` when one exists. This must never break startup: on
+// Cloudflare Workers there is no filesystem/`.env`, and configuration arrives
+// through Worker bindings (bridged into `process.env` by src/worker.mjs).
+try {
+  require('dotenv').config({ quiet: true });
+} catch {
+  // No `.env` file available (e.g. Workers runtime) - ignore.
+}
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const isProduction = NODE_ENV === 'production';
 const isTest = NODE_ENV === 'test';
+
+// The runtime the code is executing in. Cloudflare Workers identify themselves
+// through `navigator.userAgent`; everything else (local Node dev, Jest) is
+// treated as `node`. Some dependencies expose a different implementation per
+// runtime (notably Firebase token verification), so the distinction matters.
+function detectRuntime() {
+  if (process.env.KHETBHAV_RUNTIME) return process.env.KHETBHAV_RUNTIME;
+  try {
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.userAgent === 'string' &&
+      navigator.userAgent.includes('Cloudflare-Workers')
+    ) {
+      return 'workers';
+    }
+  } catch {
+    // `navigator` is unavailable - fall through to the Node default.
+  }
+  return 'node';
+}
+
+const runtime = detectRuntime();
 
 function toBool(value, fallback = false) {
   if (value === undefined || value === null || value === '') return fallback;
@@ -46,6 +75,7 @@ const config = {
   nodeEnv: NODE_ENV,
   isProduction,
   isTest,
+  runtime,
   port: toInt(process.env.PORT, 5000),
   apiPrefix: process.env.API_PREFIX || '/api',
   corsOrigins: toList(process.env.CORS_ORIGINS, ['http://localhost:5173', 'http://localhost:4173']),

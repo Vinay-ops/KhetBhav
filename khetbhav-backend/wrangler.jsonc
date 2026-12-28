@@ -1,0 +1,39 @@
+{
+  // Cloudflare Workers configuration for the KhetBhav API.
+  // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Worker name — this becomes khetbhav-api.<account>.workers.dev
+  "name": "khetbhav-api",
+
+  // Express application entry point (bridged to the Workers fetch handler).
+  "main": "src/worker.mjs",
+
+  // Node.js compatibility is REQUIRED for Express and the node-postgres ('pg')
+  // driver. The compatibility date must be >= 2025-09-01 so the Node HTTP
+  // *server* modules used by the Express integration are enabled automatically.
+  // (Firebase ID tokens are verified with `jose` on Workers - see
+  // src/config/firebase.js - so the Firebase Admin SDK is not needed at runtime.)
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": {
+    "enabled": true
+  },
+
+  // Non-secret configuration. Secrets (DATABASE_URL, FIREBASE_*, DEV_AUTH_SECRET)
+  // are set with `wrangler secret put <NAME>` and are never stored in this file.
+  "vars": {
+    "NODE_ENV": "production",
+    "API_PREFIX": "/api",
+    "LOG_LEVEL": "info",
+    // Comma-separated list of allowed browser origins (the deployed frontend).
+    "CORS_ORIGINS": "https://khetbhav.vercel.app",
+    // Supabase PostgreSQL via the node-postgres ('pg') driver.
+    "DATABASE_DRIVER": "postgres",
+    "DATABASE_SSL": "true",
+    // Firebase authentication is the only production identity provider.
+    "AUTH_MODE": "firebase",
+    "ALLOW_DEV_AUTH": "false"
+  }
+}
