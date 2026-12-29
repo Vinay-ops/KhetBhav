@@ -27,7 +27,8 @@ function getPool() {
     connectionString: config.database.url,
     ssl: config.database.ssl ? { rejectUnauthorized: false } : false,
     max: 10,
-    idleTimeoutMillis: 30000,
+    idleTimeoutMillis: isWorkersRuntime() ? 1000 : 30000,
+    connectionTimeoutMillis: 5000,
   });
   pool.on('error', (error) => {
     // Never crash the process on an idle-client error; log and continue.
@@ -35,6 +36,10 @@ function getPool() {
     console.error('[db] unexpected idle client error:', error.message);
   });
   return pool;
+}
+
+function isWorkersRuntime() {
+  return process.env.KHETBHAV_RUNTIME === 'workers';
 }
 
 async function query(text, params) {
