@@ -176,14 +176,21 @@ function makeRepository(db, descriptor) {
   };
 }
 
+function buildScopedRepositories(executor) {
+  const repositories = {};
+  for (const [key, descriptor] of Object.entries(descriptors)) {
+    repositories[key] = makeRepository(executor, descriptor);
+  }
+  return repositories;
+}
+
 function buildPostgresRepositories() {
   // Required lazily so the memory driver never loads `pg`.
   // eslint-disable-next-line global-require
   const db = require('../../config/database');
-  const repositories = {};
-  for (const [key, descriptor] of Object.entries(descriptors)) {
-    repositories[key] = makeRepository(db, descriptor);
-  }
+  const repositories = buildScopedRepositories(db);
+  repositories.withTransaction = (handler) =>
+    db.withTransaction((client) => handler(buildScopedRepositories(client)));
   return repositories;
 }
 

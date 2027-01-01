@@ -69,6 +69,21 @@ const config = {
   enableDemoSeed: NODE_ENV === 'production' ? false : toBool(process.env.ENABLE_DEMO_SEED, true),
 };
 
+// --- Mandi price synchronisation -------------------------------------------
+// data.gov.in / Agmarknet feed configuration.
+// All values are optional: the sync service disables itself gracefully when
+// MANDI_PRICE_API_KEY is absent.
+const mandiSync = {
+  apiKey:        process.env.MANDI_PRICE_API_KEY || '',
+  resourceId:    process.env.MANDI_PRICE_RESOURCE_ID || '9ef84268-d588-465a-a308-a864a43d0070',
+  baseUrl:       (process.env.MANDI_PRICE_API_BASE_URL || 'https://api.data.gov.in/resource').replace(/\/$/, ''),
+  filterState:   process.env.MANDI_PRICE_FILTER_STATE || 'Maharashtra',
+  pageLimit:     Math.min(1000, Math.max(10, Number.parseInt(process.env.MANDI_PRICE_PAGE_LIMIT || '500', 10) || 500)),
+  adminSecret:   process.env.MANDI_SYNC_ADMIN_SECRET || '',
+  cronSchedule:  process.env.MANDI_SYNC_CRON_SCHEDULE || '0 6 * * *',
+};
+config.mandiSync = mandiSync;
+
 // --- Fail fast on unsafe production configuration ---------------------------
 function validate() {
   const errors = [];

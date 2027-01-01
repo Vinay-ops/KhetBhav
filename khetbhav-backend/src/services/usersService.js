@@ -24,8 +24,8 @@ function nowIso() {
   return new Date().toISOString();
 }
 
-async function ensureDefaultFarm(userId, name = 'My Farm') {
-  const { farms } = getRepositories();
+async function ensureDefaultFarm(userId, name = 'My Farm', repos = getRepositories()) {
+  const { farms } = repos;
   const existing = await farms.findOne({ userId });
   if (existing) return existing;
   return farms.insert({
@@ -39,11 +39,15 @@ async function ensureDefaultFarm(userId, name = 'My Farm') {
   });
 }
 
-async function ensurePreferences(userId) {
-  const { preferences } = getRepositories();
+async function ensurePreferences(userId, repos = getRepositories()) {
+  const { preferences } = repos;
   const existing = await preferences.findById(userId);
   if (existing) return existing;
   return preferences.insert({ userId, ...DEFAULT_PREFERENCES });
+}
+
+function isFirebaseUidUniqueViolation(error) {
+  return error?.code === '23505' && error?.constraint === 'users_firebase_uid_key';
 }
 
 /**
@@ -52,28 +56,42 @@ async function ensurePreferences(userId) {
  * already exists.
  */
 async function provisionUser(identity) {
-  const { users } = getRepositories();
+  const repos = getRepositories();
+  const { users } = repos;
   const firebaseUid = identity.firebaseUid || identity.subject;
   let user = await users.findOne({ firebaseUid });
 
   if (!user) {
     const email = identity.email || null;
     const fallbackName = (identity.name || (email ? email.split('@')[0] : '') || 'KhetBhav Farmer').trim();
-    user = await users.insert({
-      id: newId(),
-      firebaseUid,
-      email,
-      name: fallbackName,
-      shortName: fallbackName.split(' ')[0],
-      mobile: '',
-      state: '',
-      district: '',
-      village: '',
-      avatarUrl: '',
-      disabled: false,
-    });
-    await ensureDefaultFarm(user.id, 'My Farm');
-    await ensurePreferences(user.id);
+    const withTransaction = repos.withTransaction || (async (handler) => handler(repos));
+
+    try {
+      user = await withTransaction(async (txRepos) => {
+        const created = await txRepos.users.insert({
+          id: newId(),
+          firebaseUid,
+          email,
+          name: fallbackName,
+          shortName: fallbackName.split(' ')[0],
+          mobile: '',
+          state: '',
+          district: '',
+          village: '',
+          avatarUrl: '',
+          disabled: false,
+        });
+        await ensureDefaultFarm(created.id, 'My Farm', txRepos);
+        await ensurePreferences(created.id, txRepos);
+        return created;
+      });
+    } catch (error) {
+      if (isFirebaseUidUniqueViolation(error)) {
+        const existing = await users.findOne({ firebaseUid });
+        if (existing) return existing;
+      }
+      throw error;
+    }
   } else if (identity.email && user.email !== identity.email) {
     // Keep the local copy of the contact email in step with the provider.
     user = await users.update(user.id, { email: identity.email });

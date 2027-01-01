@@ -30,7 +30,7 @@
   ],
 
   // Secrets (DATABASE_URL, FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY,
-  // DEV_AUTH_SECRET)
+  // DEV_AUTH_SECRET, MANDI_PRICE_API_KEY, MANDI_SYNC_ADMIN_SECRET)
   // are set with `wrangler secret put <NAME>` and are never stored in this file.
   "vars": {
     "NODE_ENV": "production",
@@ -43,6 +43,24 @@
     "DATABASE_SSL": "true",
     // Firebase authentication is the only production identity provider.
     "AUTH_MODE": "firebase",
+    "MANDI_PRICE_RESOURCE_ID": "9ef84268-d588-465a-a308-a864a43d0070",
+    "MANDI_PRICE_API_BASE_URL": "https://api.data.gov.in/resource",
+    "MANDI_PRICE_FILTER_STATE": "Maharashtra",
+    "MANDI_PRICE_PAGE_LIMIT": "500",
+    // MANDI_PRICE_API_KEY and MANDI_SYNC_ADMIN_SECRET are Worker secrets.
     "ALLOW_DEV_AUTH": "false"
+  },
+
+  // Scheduled cron triggers.
+  //
+  // Data.gov.in / Agmarknet publishes daily mandi prices. The cron runs once
+  // per day at 06:00 UTC (11:30 IST) — after Indian markets close and the
+  // government feed updates — to fetch and persist the latest prices.
+  //
+  // Docs: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+  "triggers": {
+    "crons": [
+      "0 6 * * *"
+    ]
   }
 }

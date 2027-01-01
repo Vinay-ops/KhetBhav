@@ -15,6 +15,7 @@ const transactionRoutes = require('./transactionRoutes');
 const mandiPriceRoutes = require('./mandiPriceRoutes');
 const mandiMarketRoutes = require('./mandiMarketRoutes');
 const mandiAliasRoutes = require('./mandiAliasRoutes');
+const mandiSyncRoutes = require('./mandiSyncRoutes');
 const alertRoutes = require('./alertRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
 const analyticsRoutes = require('./analyticsRoutes');
@@ -35,6 +36,7 @@ function buildApiRouter() {
   router.use('/mandi-prices', authenticate, mandiPriceRoutes);
   router.use('/mandis', authenticate, mandiMarketRoutes);
   router.use('/mandi', authenticate, mandiAliasRoutes);
+  router.use('/mandi', authenticate, mandiSyncRoutes);
   router.use('/alerts', authenticate, alertRoutes);
   router.use('/dashboard', authenticate, dashboardRoutes);
   router.use('/analytics', authenticate, analyticsRoutes);

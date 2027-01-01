@@ -31,3 +31,33 @@ CORS_ORIGINS=http://localhost:5173,http://localhost:8787
 
 # Seed sample crop data on startup (development only).
 ENABLE_DEMO_SEED=true
+
+# ---------------------------------------------------------------------------
+# Mandi price synchronisation (data.gov.in / Agmarknet)
+#
+# Register at https://data.gov.in/user/register to obtain a free API key.
+# Without MANDI_PRICE_API_KEY the sync service skips all fetch calls; no
+# error is raised and the app continues to serve manually-entered prices.
+#
+# In production these are set as Worker secrets:
+#   npx wrangler secret put MANDI_PRICE_API_KEY
+#   npx wrangler secret put MANDI_SYNC_ADMIN_SECRET
+# ---------------------------------------------------------------------------
+
+# API key registered at https://data.gov.in  (REQUIRED for live data)
+MANDI_PRICE_API_KEY=
+
+# Dataset resource ID (default: Agmarknet daily prices dataset)
+MANDI_PRICE_RESOURCE_ID=9ef84268-d588-465a-a308-a864a43d0070
+
+# Base URL for the data.gov.in REST API
+MANDI_PRICE_API_BASE_URL=https://api.data.gov.in/resource
+
+# Comma-separated state filter (keep to Maharashtra for KhetBhav target users)
+MANDI_PRICE_FILTER_STATE=Maharashtra
+
+# Records per API page (max 1000 per data.gov.in terms)
+MANDI_PRICE_PAGE_LIMIT=500
+
+# Secret required by the POST /api/mandi/sync endpoint (arbitrary string)
+MANDI_SYNC_ADMIN_SECRET=

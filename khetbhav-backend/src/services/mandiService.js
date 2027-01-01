@@ -156,7 +156,9 @@ async function update(userId, rateId, patch) {
   const { mandiPrices } = getRepositories();
   const existing = await mandiPrices.findById(rateId);
   if (!existing) throw ApiError.notFound('Mandi price not found.');
-  if (existing.recordedByUserId && existing.recordedByUserId !== userId) {
+  // Government-ingested rows have recordedByUserId = null; they are not
+  // owned by any user and cannot be edited through the user API.
+  if (!existing.recordedByUserId || existing.recordedByUserId !== userId) {
     throw ApiError.forbidden('Only the user who recorded this price may edit it.');
   }
 
@@ -175,7 +177,9 @@ async function remove(userId, rateId) {
   const { mandiPrices } = getRepositories();
   const existing = await mandiPrices.findById(rateId);
   if (!existing) throw ApiError.notFound('Mandi price not found.');
-  if (existing.recordedByUserId && existing.recordedByUserId !== userId) {
+  // Government-ingested rows have recordedByUserId = null; they are not
+  // owned by any user and cannot be deleted through the user API.
+  if (!existing.recordedByUserId || existing.recordedByUserId !== userId) {
     throw ApiError.forbidden('Only the user who recorded this price may remove it.');
   }
   await mandiPrices.remove(rateId);

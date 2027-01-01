@@ -117,6 +117,7 @@ function buildMemoryRepositories() {
     repositories[key] = makeRepository(descriptor);
   }
   repositories.reset = resetMemoryStore;
+  repositories.withTransaction = async (handler) => handler(repositories);
   return repositories;
 }
 

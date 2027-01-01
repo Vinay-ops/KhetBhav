@@ -79,4 +79,41 @@ const { createApp } = (await import('./app.js')).default ?? {};
 const app = createApp({ env });
 app.listen(PORT);
 
-export default httpServerHandler({ port: PORT });
+// ─── Scheduled cron handler ───────────────────────────────────────────────────
+// Cloudflare Workers Cron Triggers call the `scheduled` export on the Worker
+// default export. The trigger fires at the schedule declared in wrangler.jsonc.
+//
+// The sync service is imported dynamically so module-level code in the CJS
+// dependency graph does not execute at upload time (same pattern as `createApp`).
+//
+// The cron runs as a background task: any errors are caught and logged so that
+// a provider failure never blocks the Worker's normal request handling.
+
+async function runScheduledSync(event) {
+  try {
+    // Ensure Hyperdrive is available before the sync writes to the database.
+    if (!process.env.DATABASE_URL && env?.HYPERDRIVE?.connectionString) {
+      process.env.DATABASE_URL = env.HYPERDRIVE.connectionString;
+    }
+    const { syncMandiPrices } = (await import('./services/mandiSyncService.js')).default
+      ?? await import('./services/mandiSyncService.js');
+    const result = await syncMandiPrices();
+    console.log('[cron] Mandi sync complete', JSON.stringify({
+      status:   result.status,
+      fetched:  result.recordsFetched,
+      inserted: result.recordsInserted,
+      updated:  result.recordsUpdated,
+      failed:   result.recordsFailed,
+    }));
+  } catch (err) {
+    // Never let a cron error surface as an unhandled rejection.
+    console.error('[cron] Mandi sync error:', err?.message || String(err));
+  }
+}
+
+export default {
+  ...httpServerHandler({ port: PORT }),
+  async scheduled(event, _env, ctx) {
+    ctx.waitUntil(runScheduledSync(event));
+  },
+};
