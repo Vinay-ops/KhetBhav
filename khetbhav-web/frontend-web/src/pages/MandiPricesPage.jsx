@@ -26,6 +26,10 @@ export default function MandiPricesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Determine whether any live (government-sourced) prices are present.
+  const hasLiveData = rates.some((r) => !r.isDemonstration && r.source !== 'Manual entry');
+  const hasOnlyDemoData = rates.length > 0 && rates.every((r) => r.isDemonstration);
+
   const filteredRates = useMemo(() => {
     const query = search.trim().toLowerCase();
     return rates.filter((row) => {
@@ -102,7 +106,9 @@ export default function MandiPricesPage() {
         >
           info
         </span>
-        <p className="font-body text-body-sm text-light-on-warning-container">{t('mandi.demoNoticeLong')}</p>
+        <p className="font-body text-body-sm text-light-on-warning-container">
+          {hasLiveData ? t('mandi.liveDataNotice') : t('mandi.demoNoticeLong')}
+        </p>
       </div>
 
       {topRate && (
@@ -266,7 +272,8 @@ export default function MandiPricesPage() {
                   modalPrice: row.modalPrice,
                   transportCostPerQtl: row.transportCostPerQtl,
                 });
-                const isManual = !row.isDemonstration;
+                const isManual = !row.isDemonstration && row.source === 'Manual entry';
+                const isLive = !row.isDemonstration && row.source && row.source !== 'Manual entry' && row.source !== 'Demonstration data';
                 return (
                   <tr key={row.id} className="hover:bg-light-surface-container-low transition-colors duration-state-change">
                     <td className="py-gutter-md px-gutter-base">
@@ -275,9 +282,15 @@ export default function MandiPricesPage() {
                         <span className="font-body text-body-sm text-light-on-surface-variant">
                           {row.district}, {row.state}
                         </span>
-                        <Badge variant={isManual ? 'neutral' : 'warning'}>
-                          {isManual ? t('common.manualEntry') : t('common.demoData')}
-                        </Badge>
+                        {isLive && (
+                          <Badge variant="success">Live</Badge>
+                        )}
+                        {isManual && (
+                          <Badge variant="neutral">{t('common.manualEntry')}</Badge>
+                        )}
+                        {row.isDemonstration && (
+                          <Badge variant="warning">{t('common.demoData')}</Badge>
+                        )}
                       </div>
                     </td>
                     <td className="py-gutter-md px-gutter-base font-body text-body-md text-light-on-surface">

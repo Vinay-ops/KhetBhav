@@ -266,6 +266,8 @@ export default {
     demoNotice: 'Demonstration data',
     demoNoticeLong:
       'These are sample demonstration prices for the app preview — not live government mandi feeds. Verify rates with your local APMC before selling.',
+    liveDataNotice:
+      'Prices marked as live are sourced from data.gov.in (Agmarknet). Always verify with your local APMC before selling.',
     manualNotice: 'Prices you enter are stored on this device and labelled as manual entries.',
     districtLabel: 'District',
     stateLabel: 'State',
